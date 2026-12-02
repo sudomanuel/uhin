@@ -1,0 +1,33 @@
+# 03 Amplificador en emisor comun con divisor de base y emisor desacoplado
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+titulo Emisor comun 2N2222A
+
+V1   vdc 12      en 3,30  v
+VS   vac 10m 10k en 10,32 v
+CIN  cape 10u    en 19,26 h-
+R1   res 47k     en 24,12 v
+R2   res 10k     en 24,36 v
+RC   res 3.3k    en 40,12 v
+Q1   2N2222A     en 37,26
+RE   res 1k      en 40,36 v
+CE   cape 100u   en 48,36 v
+COUT cape 10u    en 46,22 h
+RL   res 10k     en 56,26 v
+
+red VCC: V1.1 R1.1 RC.1
+red B:   R1.2 R2.1 Q1.B CIN.1
+red C:   RC.2 Q1.C COUT.1
+red E:   Q1.E RE.1 CE.1
+red ENT: VS.1 CIN.2
+red SAL: COUT.2 RL.1
+masa V1.2 VS.2 R2.2 RE.2 CE.2 RL.2
+
+# teoria (beta 150, VBE 0,65 V): Vth = 2,105 V, Rth = 8,25 k, IE = 1,38 mA
+# VB = 2,03 V, VE = 1,38 V, VC = 12 - 3,3k * 1,37 mA = 7,48 V
+# Av = gm (RC||RL||ro) con ro = (VAF + VCE)/IC: el modelo del 2N2222A de Multisim tiene
+# VAF = 10 V -> ro = 16,1 V / 1,37 mA = 11,7 k (no es despreciable: sin ro saldrian 42,4 dB)
+# Av = 53 mS * (2,48 k || 11,7 k) = 53 mS * 2,05 k = 108 -> 40,7 dB
+test op B = 2.03 ±5%
+test op E = 1.38 ±8%
+test op C = 7.48 ±8%
+test ganancia SAL/ENT = 40.7 ±1.5 dB @ 10k

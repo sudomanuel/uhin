@@ -1,0 +1,32 @@
+# simplificado por simplificar.py de 11_filtro_para_simplificar.uhin: 8 -> 4 componentes, 7 cambios
+#   [menos piezas] C1 || C2 -> C1 = 16.8n  (efecto: SAL/ENT 0.00 dB)
+#   [menos piezas] R1 + R2 en serie -> R1 = 6.36k  (efecto: SAL/ENT 0.00 dB)
+#   [menos piezas] RL || RX -> RL = 99.01k  (efecto: SAL/ENT 0.00 dB)
+#   [menos piezas] puentear RS (res 1)  (efecto: SAL/ENT 0.00 dB)
+#   [mas facil] C1: 16.8n -> 16n (E24)  (efecto: SAL/ENT 0.43 dB)
+#   [mas facil] R1: 6.36k -> 6.8k (E12)  (efecto: SAL/ENT 0.16 dB)
+#   [mas facil] RL: 99.01k -> 100k (E12)  (efecto: SAL/ENT 0.16 dB)
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# 11 Filtro RC "como suele dibujarse": funciona, pero tiene piezas de mas y valores raros
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# - R1 y R2 en serie hacen una sola resistencia; C1 y C2 en paralelo, un solo capacitor.
+# - RX (10 Mohm) en paralelo con la salida casi no carga; RS (1 ohm) en serie casi no pesa.
+# - 4,99k y 1,37k no son valores E12.
+# Sirve para probar el simplificador: python simplificar.py ejemplos/11_filtro_para_simplificar.uhin
+titulo Filtro RC para simplificar
+
+VS  vac 1 1k      en 8,22 v
+R1  res 6.8k     en 22,18 h  # era R1 en serie con R2; antes 6.36k
+C1  cap 16n       en 38,22 v  # era C1 en paralelo con C2; antes 16.8n
+RL  res 100k      en 56,22 v  # era RL en paralelo con RX; antes 99.01k
+
+red ENT: VS.1 R1.1
+red SAL: C1.1 RL.1 R1.2
+masa VS.2 C1.2 RL.2
+
+# teoria: R = 1 + 4990 + 1370 = 6361 ohm, C = 16,8 nF; con RL || RX = 99 k en la salida
+# fc = 1/(2 pi R' C) con R' = R || 99k = 5977 ohm -> fc = 1,585 kHz; ganancia DC = 99/(99 + 6,361) -> -0,54 dB
+test ganancia SAL/ENT = -0.54 ±0.2 dB @ 10
+test ganancia SAL/ENT = -3.55 ±0.5 dB @ 1.585k
+test polo SAL/ENT = 1.585k ±3%
+sim ac 10 1meg

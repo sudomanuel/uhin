@@ -1,0 +1,29 @@
+# 11 Filtro RC "como suele dibujarse": funciona, pero tiene piezas de mas y valores raros
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# - R1 y R2 en serie hacen una sola resistencia; C1 y C2 en paralelo, un solo capacitor.
+# - RX (10 Mohm) en paralelo con la salida casi no carga; RS (1 ohm) en serie casi no pesa.
+# - 4,99k y 1,37k no son valores E12.
+# Sirve para probar el simplificador: python simplificar.py ejemplos/11_filtro_para_simplificar.uhin
+titulo Filtro RC para simplificar
+
+VS  vac 1 1k      en 8,22 v
+RS  res 1         en 14,18 h
+R1  res 4.99k     en 22,18 h
+R2  res 1.37k     en 30,18 h
+C1  cap 10n       en 38,22 v
+C2  cap 6.8n      en 44,22 v
+RX  res 10M       en 50,22 v
+RL  res 100k      en 56,22 v
+
+red ENT: VS.1 RS.1
+red A:   RS.2 R1.1
+red B:   R1.2 R2.1
+red SAL: R2.2 C1.1 C2.1 RX.1 RL.1
+masa VS.2 C1.2 C2.2 RX.2 RL.2
+
+# teoria: R = 1 + 4990 + 1370 = 6361 ohm, C = 16,8 nF; con RL || RX = 99 k en la salida
+# fc = 1/(2 pi R' C) con R' = R || 99k = 5977 ohm -> fc = 1,585 kHz; ganancia DC = 99/(99 + 6,361) -> -0,54 dB
+test ganancia SAL/ENT = -0.54 ±0.2 dB @ 10
+test ganancia SAL/ENT = -3.55 ±0.5 dB @ 1.585k
+test polo SAL/ENT = 1.585k ±3%
+sim ac 10 1meg

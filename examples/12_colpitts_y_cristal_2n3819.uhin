@@ -1,0 +1,67 @@
+# 12 Un solo circuito: oscilador Colpitts LC y oscilador a cristal con un 2N3819
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# Un solo JFET 2N3819 hace de oscilador Colpitts LC o de oscilador a cristal (HC-49/U), segun un
+# conmutador; los inductores son de 1 mH.
+# - Topologia Pierce (fuente comun): entre compuerta y drenador va el elemento que fija la
+#   frecuencia y C1, C2 van a masa. Un Pierce con un inductor es un Colpitts; con un cristal,
+#   el oscilador a cristal: S1 elige cual (posicion inicial: el inductor).
+# - CB bloquea la continua del drenador hacia la compuerta en el modo LC (a 1 MHz son 16 ohm).
+# - El drenador se alimenta por RD (un choque de 1 mH resonaria con C2 cerca de 1 MHz).
+# - Con L = 1 mH el Colpitts no puede quedar en 2,9 MHz (haria falta un divisor
+#   de 3 pF, menos que las capacidades del JFET): queda en 0,9 MHz.
+# - R3: potenciometro de 100 k como carga de la salida, por CO
+#   (50 nF) y conectado como resistencia variable: entre SAL y masa quedan
+#   cursor % x 100 k (Key = A lo sube). RD lleva la misma senal que R3 (VCC es masa en alterna):
+#   la amplitud de salida puede leerse tambien en RD.
+# - Margen del modo cristal: el circuito le presenta al cristal -83 ohm frente a sus 50 ohm de Rs
+#   (1,7 veces; con R3 de 100 k). Un HC-49/U con mas de unos 80 ohm de ESR no arrancaria. Un
+#   capacitor de 1 nF de S a masa lo lleva a -391 ohm, pero el modo LC pasa a 1,04 MHz (THD 3,1 %);
+#   220 o 470 pF apagan el modo LC. Aqui no va.
+titulo Colpitts LC y cristal 2N3819
+
+VDD vdc 12      en 6,6 v
+RD  res 1k      en 54,4 v
+J1  2N3819      en 50,24
+RS  res 680     en 54,31 v
+C2  cap 100p    en 62,24 v
+RG  res 1M      en 34,30 v
+C1  cap 47p     en 42,30 v
+S1  spdt        en 16,20 ancla 2
+L1  ind 1m      en 28,13 h
+CB  cap 10n     en 40,13 h
+X1  cristal     en 30,20 h
+CO  cap 50n     en 70,13 h
+R3  pot 100k    en 76,26
+
+red VCC: VDD.1 RD.1
+red D:   RD.2 J1.D C2.1 CB.2 X1.X2 CO.1
+red G:   S1.2 J1.G RG.1 C1.1
+red S:   J1.S RS.1
+red LT:  S1.1 L1.1
+red LB:  L1.2 CB.1
+red XT:  S1.3 X1.X1
+red SAL: CO.2 R3.2 R3.3
+masa VDD.2 RG.2 RS.2 C1.2 C2.2 R3.1
+
+# continua: 2N3819 con IDSS = 11,7 mA y VP = -3 V autopolarizado con RS = 680:
+# ID = IDSS (1 - ID RS/3)^2 -> ID = 2,41 mA; VS = 1,64 V; VD = 12 - 1k * 2,41m = 9,59 V
+test op S = 1.64 ±3%
+test op D = 9.59 ±3%
+test op G = 0 ±0.01
+# modo LC (S1 en el inductor): f = 1/(2 pi sqrt(L Cs)), Cs = C1, C2 y CB en serie = 31,9 pF
+# -> 0,89 MHz (las capacidades del JFET y la carga de RD la corren un poco). La salida senoidal
+# es la compuerta: la red pi C1-L-C2 filtra los armonicos (THD menor que 5 %).
+test f0 G = 0.89MHz ±5% tran 150u paso 2n empujon L1 desde 100u
+test thd G = 2.5% ±2.5 tran 150u paso 2n empujon L1 desde 100u
+# modo cristal (con S1): HC-49/U de 5 MHz de la base (Ls 0,08 H, Cs 13 fF, Rs 50, C0 4,5 pF):
+# fs = 4,93523 MHz; carga CL = C1 C2/(C1 + C2) = 32 pF -> f = fs [1 + Cs/(2 (C0 + CL))] = 4,9361 MHz
+# El cristal crece con sigma = +159 1/s con R3 en 50 k (tau ~ 6 ms; su Q es de 50 000): se mide por el polo.
+test polo D = 4.9361MHz ±0.01% con S1
+# al variar R3 (simulado; modo cristal con el cristal reemplazado por su equivalente en f):
+#   R3     100k   50k    20k    10k    5k     4k     menos de ~3k
+#   Vpp    4,83   4,77   4,58   4,26   3,67   3,39   deja de oscilar
+#   la frecuencia se mueve menos de 1 ppm (unos 3 Hz): el cristal la fija
+# modo LC: 0,910 MHz y 7,2 Vpp con 100 k; 0,881 MHz y 5,6 Vpp con 2 k; con menos de 0,9 k se apaga
+#   (la frecuencia baja un 3 %: la carga entra al tanque)
+
+sim tran 150u paso 2n empujon L1 desde 100u

@@ -1,0 +1,16 @@
+# 06 Filtro RC con osciloscopio y frecuencimetro conectados
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+titulo Filtro RC con instrumentos
+
+VS   vac 1 1k  en 8,30 v
+R1   res 1k    en 16,26 h
+C1   cap 159n  en 28,30 v
+XSC1 XSC       en 36,6
+XFC1 XFC       en 22,10
+
+red ENT: VS.1 R1.1 XSC1.1
+red SAL: R1.2 C1.1 XSC1.2 XFC1.1
+masa VS.2 C1.2 XSC1.4 XSC1.5
+
+# teoria: fc = 1/(2 pi R C) = 1,0 kHz -> -3,01 dB en fc
+test ganancia SAL/ENT = -3.01 ±0.2 dB @ 1k

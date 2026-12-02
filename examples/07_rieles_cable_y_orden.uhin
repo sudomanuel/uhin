@@ -1,0 +1,17 @@
+# 07 Rieles con tronco fijo (por y=N), cable con recorrido fijo y serie en orden
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+titulo Rieles y LED
+
+V1   vdc 5     en 6,16 v
+R1   res 1k    en 16,12 v
+R2   res 2k    en 24,12 v
+R3   res 220   en 34,12 v
+LED1 led       en 34,20
+
+red VCC: V1.1 R1.1 R2.1 R3.1 por y=8
+red 0:   V1.2 R1.2 R2.2 LED1.K por y=30
+cable R3.2 LED1.A
+
+# teoria: LED rojo con unos 1,8 V -> I = (5 - 1,8)/220 = 14,5 mA
+test op LED1.A = 1.8 ±15%
+test op VCC = 5 ±0.5%

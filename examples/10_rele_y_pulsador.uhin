@@ -1,0 +1,25 @@
+# 10 Rele y pulsador
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# - rele5 (EDR201A05): bobina L1-L2 de 27 mH y 500 ohm; el contacto C1-C2 se cierra sobre 7,5 mA.
+# - pulsador: normalmente abierto (en la interfaz se cierra mientras se pulsa su tecla).
+titulo Rele y pulsador
+
+VB vdc 5     en 8,14 v
+K1 rele5     en 20,12
+VL vdc 10    en 40,10 v
+RL res 1k    en 34,22 v
+VP vdc 5     en 8,40 v
+J1 pulsador  en 16,38 ancla 1
+RP res 1k    en 30,40 v
+
+red BOB: VB.1 K1.L1
+red CON: VL.1 K1.C1
+red OUT: K1.C2 RL.1
+red PB:  VP.1 J1.1
+red OP:  J1.2 RP.1
+masa VB.2 K1.L2 VL.2 RL.2 VP.2 RP.2
+
+# teoria: I bobina = 5 V / 500 ohm = 10 mA > 7,5 mA -> contacto cerrado -> OUT = 10 V
+# el pulsador sin pulsar deja OP en 0 V
+test op OUT = 10 ±1%
+test op OP = 0 ±0.01

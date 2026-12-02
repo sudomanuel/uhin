@@ -1,0 +1,39 @@
+# 09 Interruptores: conmutador y llave en su posicion inicial, y un modulador ASK
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# - spdt: el comun es el pin 2; al abrir el archivo esta en el pin 1 (tecla para cambiar).
+# - spst: al abrir el archivo esta abierto.
+# - sw_vc: se cierra cuando ctrlp - ctrln supera von y se abre bajo voff (Ron 10 mohm, Roff 1 Mohm).
+titulo Interruptores y ASK
+
+V1  vdc 10      en 8,10 v
+S1  spdt        en 16,12 ancla 2
+R1  res 1k      en 30,9 h
+RA  res 1k      en 42,12 v
+R2  res 3k      en 30,23 h
+RB  res 1k      en 52,23 v
+V2  vdc 5       en 62,10 v
+S2  spst        en 70,12 ancla 2
+RC  res 1k      en 84,14 v
+VS  vac 1 100k  en 8,40 v
+S3  sw_vc von=3 voff=2 en 22,38
+RL  res 1k      en 40,40 v
+VC  reloj 1k 5  en 25,48 v
+
+red A:   V1.1 S1.2
+red P1:  S1.1 R1.1
+red P3:  S1.3 R2.1
+red O1:  R1.2 RA.1
+red O3:  R2.2 RB.1
+red B:   V2.1 S2.2
+red O2:  S2.1 RC.1
+red PORT: VS.1 S3.inA
+red ASK: S3.outA RL.1
+red CTL: VC.1 S3.ctrlp
+masa V1.2 RA.2 RB.2 V2.2 RC.2 VS.2 RL.2 VC.2 S3.ctrln
+
+# teoria: S1 en el pin 1 -> O1 = 10 * 1k/(1k + 1k) = 5 V y O3 = 0; S2 abierto -> O2 = 0
+# ASK: con el reloj en 5 V el interruptor deja pasar la portadora de 1 Vpk (2 Vpp sobre RL)
+test op O1 = 5 ±1%
+test op O3 = 0 ±0.01
+test op O2 = 0 ±0.01
+test vpp ASK = 2 ±5% tran 3m paso 0.25u desde 0

@@ -1,0 +1,15 @@
+# 01 Divisor de tension: lo minimo de UHIN
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+titulo Divisor de tension
+
+V1 vdc 12    en 10,20 v
+R1 res 10k   en 22,12 v
+R2 res 4.7k  en 22,22 v
+
+red VCC: V1.1 R1.1
+red SAL: R1.2 R2.1
+masa V1.2 R2.2
+
+# teoria: Vsal = 12 * 4,7 / 14,7
+test op SAL = 3.837 ±1%
+test op VCC = 12 ±0.5%

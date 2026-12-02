@@ -1,0 +1,25 @@
+# 05 Tanque LC paralelo con perdidas (selectividad)
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+titulo Tanque RLC
+
+VS vac 1 455k en 8,22 v
+R1 res 10k    en 14,18 h
+L1 ind 100u   en 26,22 v
+C1 cap 1.2n   en 34,22 v
+RP res 47k    en 42,22 v
+
+red ENT: VS.1 R1.1
+red T:   R1.2 L1.1 C1.1 RP.1
+masa VS.2 L1.2 C1.2 RP.2
+
+# teoria: f0 = 1/(2 pi sqrt(L C)) = 459,4 kHz; en f0 el tanque vale RP: 47/57 -> -1,68 dB
+# en 2 f0: Z = -j192 ohm -> |H| = 0,0192 -> -34,3 dB
+test ganancia T/ENT = -1.68 ±0.3 dB @ 459.4k
+test ganancia T/ENT = -34.3 ±1 dB @ 918.8k
+# en resonancia el tanque es resistivo: fase 0; en 2 f0 es capacitivo: casi -90 grados
+test fase T/ENT = 0 ±2 @ 459.4k
+test fase T/ENT = -88.9 ±1 @ 918.8k
+# ecuacion: H(s) = (s/(R1 C1)) / (s^2 + s/(Req C1) + 1/(L1 C1)) con Req = R1 || RP = 8,245 k
+# par de polos: f0 = 459,4 kHz y Q = Req/(w0 L1) = 8245/288,6 = 28,6 (se calcula sin transitorio)
+test polo T/ENT = 459.4k ±0.5%
+test q T/ENT = 28.6 ±2%

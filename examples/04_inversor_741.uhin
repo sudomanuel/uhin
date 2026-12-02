@@ -1,0 +1,29 @@
+# 04 Amplificador inversor con 741 alimentado con +-12 V
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# El operacional va reflejado (giro 180 + espejo): entrada inversora arriba y la
+# realimentacion por encima, como en los libros. La alimentacion va con simbolos
+# globales VCC/VEE (en Multisim son fuentes DC): ningun cable sale del lazo.
+titulo Inversor 741
+
+VS  vac 0.1 1k  en 10,22 v
+RIN res 1k      en 18,20 h
+U1  741         en 30,24 giro 180 espejo
+RF  res 10k     en 33,8  h
+RL  res 10k     en 50,26 v
+P1  vee -12     en 34,13
+P2  vcc 12      en 34,31 giro 180
+
+red ENT: VS.1 RIN.1
+red INV: RIN.2 U1.IN- RF.1
+red SAL: U1.OUT RF.2 RL.1
+red NEG: P1.VEE U1.VS-
+red POS: P2.VCC U1.VS+
+masa VS.2 U1.IN+ RL.2
+
+# teoria: Av = -RF/RIN = -10 -> 20 dB; la entrada inversora es tierra virtual
+test ganancia SAL/ENT = 20 ±0.3 dB @ 1k
+test op INV = 0 ±0.02
+test op POS = 12 ±0.5%
+test op NEG = -12 ±0.5%
+# inversor: salida en contrafase con la entrada
+test fase SAL/ENT = 180 ±1 @ 1k

@@ -1,0 +1,32 @@
+# 02 Oscilador Colpitts con 2N2222A
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+titulo Colpitts 2N2222A
+
+V1  vdc 12      en 15,40  v
+R1  res 91k     en 36,19  v
+R3  res 15k     en 36,63  v
+R2  res 5.6k    en 68,19  v
+Q1  2N2222A     en 65,44
+R4  res 1k      en 68,61  v
+C3  cape 10u    en 84,68  v
+C1  cap 10n     en 93,56  v
+L1  ind 600n    en 106,39 h
+C2  cap 10n     en 119,56 v
+C4  cape 10u    en 97,82  h-
+
+red VCC: V1.1 R1.1 R2.1
+red B:   R1.2 R3.1 Q1.B C4.2
+red C:   R2.2 Q1.C C1.1 L1.1
+red E:   Q1.E R4.1 C3.1
+red F:   L1.2 C2.1 C4.1
+red 0:   C1.2 C2.2
+masa V1.2 R3.2 R4.2 C3.2
+
+# comportamiento esperado (teoria: V_B = 1,65 V, I_C = 0,98 mA; f0 = 2,905 MHz con L = 0,6 uH)
+test op B = 1.65 ±5%
+test op E = 0.99 ±5%
+test op C = 6.5 ±5%
+test f0 C = 2.905MHz ±2% tran 100u paso 2n empujon C1
+test vpp C = 5.8 ±10% tran 100u paso 2n empujon C1
+# el tanque filtra los armonicos del colector: THD baja (menos de 3 %)
+test thd C = 1.5% ±1.5 tran 100u paso 2n empujon C1

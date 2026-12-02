@@ -1,0 +1,39 @@
+# 08 Oscilador a cristal Pierce con JFET
+# (c) 2026 Manuel Inocencio Pusma Jurado. Todos los derechos reservados.
+# - El 3N187 esta descontinuado: va el JFET J310 (autopolarizado con R1 y R2, como el original).
+# - La capacidad del drenador va explicita, CD = 20 pF, en vez de confiarla a los parasitos
+#  : sin ella el lazo Pierce no tiene divisor capacitivo.
+# - Cristal de ejemplo: fs = 4 MHz, Lm = 0,1 H, Rm = 40 ohm, C0 = 5 pF.
+# - R3 (procedimiento c.iii y c.v) va como resistencia variable: cursor unido a un extremo, asi
+#   entre SAL y masa quedan cursor % x 100 k (unido por sus dos extremos, mover el cursor no cambia nada).
+#   Al bajar R3 baja la amplitud; con menos de unos 3,4 k deja de oscilar. La frecuencia casi no se mueve.
+titulo Oscilador a cristal J310
+
+VDD vdc 12      en 6,10 v
+R4  res 330     en 40,4 v
+L1  ind 1m      en 40,13 v
+J1  J310        en 36,29
+X1  cristal f=4M ls=0.1 rs=40 co=5p en 26,20 h
+R1  res 1M      en 20,30 v
+C1  cap 47p     en 28,32 v
+R2  res 1k      en 40,36 v
+CD  cap 20p     en 50,30 v
+C2  cap 50n     en 54,24 h
+R3  pot 100k    en 66,30
+
+red VCC: VDD.1 R4.1
+red A:   R4.2 L1.1
+red D:   L1.2 J1.D X1.X2 CD.1 C2.1
+red G:   J1.G X1.X1 R1.1 C1.1
+red S:   J1.S R2.1
+red SAL: C2.2 R3.2 R3.3
+masa VDD.2 R1.2 C1.2 R2.2 CD.2 R3.1
+
+# teoria: CL = C1 CD/(C1 + CD) = 14,0 pF; f = fs [1 + Cm/(2 (C0 + CL))] = 4,0017 MHz
+# (unas 400 ppm sobre fs); las capacidades del J310 la mueven menos de 100 ppm. El polo del
+# circuito linealizado da 4,001693 MHz. El paso del transitorio importa: la regla trapezoidal
+# baja la frecuencia en (w h)^2/12, 330 ppm con 2,5 ns; con 0,5 ns son 13 ppm (4,00164 MHz).
+# Q del cristal ~ 63 000: a los 60 us la oscilacion mide milivoltios y crece con tau ~ 340 us.
+test f0 D = 4.0017MHz ±0.02% tran 60u paso 0.5n empujon X1 desde 20u
+# lo mismo sin transitorio: el par de polos que crece en el circuito linealizado (frecuencia de arranque)
+test polo D = 4.0017MHz ±0.02%
