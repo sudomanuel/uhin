@@ -24,7 +24,7 @@ class Galeria(tk.Toplevel):
         super().__init__(app)
         self.app, self.carpeta = app, carpeta or galeria.EJEMPLOS
         self.title("Galeria de ejemplos")
-        self.geometry("1320x860")
+        self.geometry("%dx%d" % (int(1320 * max(1.0, self.winfo_fpixels("1i") / 96.0)), int(860 * max(1.0, self.winfo_fpixels("1i") / 96.0))))
         self.configure(bg="#f3f4f6")
         f = app.f
         cab = tk.Frame(self, bg="#f3f4f6", padx=14, pady=10); cab.pack(fill="x")
@@ -45,6 +45,8 @@ class Galeria(tk.Toplevel):
         self.tmp = tempfile.mkdtemp(prefix="uhin_galeria_")
         self.mini = os.path.join(self.tmp, "miniaturas"); os.makedirs(self.mini, exist_ok=True)
         self.tarjetas, self.imagenes = {}, {}
+        self.s = max(1.0, self.winfo_fpixels("1i") / 96.0)      # escala de la pantalla (125 %, 150 %...)
+        self.vacia = tk.PhotoImage(width=int(385 * self.s), height=int(200 * self.s))
         self.archivos = galeria.ejemplos(self.carpeta)
         for i, ruta in enumerate(self.archivos):
             self._tarjeta(i, ruta)
@@ -58,21 +60,23 @@ class Galeria(tk.Toplevel):
         titulo, desc = galeria.cabecera(texto)
         base = os.path.splitext(os.path.basename(ruta))[0]
         n_tests = sum(1 for l in texto.splitlines() if re.match(r"\s*test\b", l))
+        s = self.s
+        ancho, wl = int(410 * s), int(385 * s)
         marco = tk.Frame(self.rejilla, bg="white", highlightthickness=3, highlightbackground="#d1d5db", padx=10, pady=8,
-                         width=410, height=410)
-        marco.grid(row=i // 3, column=i % 3, padx=10, pady=10, sticky="n"); marco.grid_propagate(False)
-        img = tk.Label(marco, bg="white", text="dibujando...", fg=GRIS, width=380, height=200)
+                         width=ancho)
+        marco.grid(row=i // 3, column=i % 3, padx=10, pady=10, sticky="n")
+        img = tk.Label(marco, bg="white", text="dibujando...", fg=GRIS, image=self.vacia, compound="center")
         img.pack(fill="x")
-        tk.Label(marco, text=f"{base[:2]}  {titulo}", font=f["h3"], bg="white", anchor="w", wraplength=385,
+        tk.Label(marco, text=f"{base[:2]}  {titulo}", font=f["h3"], bg="white", anchor="w", wraplength=wl,
                  justify="left").pack(fill="x", pady=(6, 0))
         tk.Label(marco, text=desc[:150] + ("..." if len(desc) > 150 else ""), font=f["n"], fg=GRIS, bg="white", anchor="w",
-                 wraplength=385, justify="left").pack(fill="x")
+                 wraplength=wl, justify="left").pack(fill="x")
         ficha = tk.Label(marco, text=f"{n_tests} pruebas declaradas", font=f["n"], bg="white", fg=GRIS, anchor="w",
-                         justify="left", wraplength=385)
+                         justify="left", wraplength=wl)
         ficha.pack(fill="x", pady=(4, 0))
-        estado = tk.Label(marco, text="", font=f["h3"], bg="white", anchor="w", justify="left", wraplength=385)
+        estado = tk.Label(marco, text="", font=f["h3"], bg="white", anchor="w", justify="left", wraplength=wl)
         estado.pack(fill="x")
-        pruebas = tk.Label(marco, text="", font=f["n"], bg="white", anchor="w", justify="left", wraplength=385)
+        pruebas = tk.Label(marco, text="", font=f["n"], bg="white", anchor="w", justify="left", wraplength=wl)
         pruebas.pack(fill="x")
         for w in (marco, img):
             w.bind("<Double-Button-1>", lambda e, r=ruta: self.app.abrir_ejemplo(r))
@@ -83,7 +87,7 @@ class Galeria(tk.Toplevel):
             ms = os.path.splitext(ruta)[0] + ".ms14"
             if not os.path.exists(ms): continue
             try:
-                png = galeria.miniatura(ms, os.path.join(self.mini, os.path.basename(ms) + ".png"), ancho=380)
+                png = galeria.miniatura(ms, os.path.join(self.mini, os.path.basename(ms) + ".png"), ancho=int(385 * self.s))
                 self.app.cola.put(lambda r=ruta, p=png: self._poner_imagen(r, p))
             except Exception as e:
                 self.app.cola.put(lambda r=ruta, e=e: self.tarjetas[r]["img"].configure(text=f"sin dibujo: {e}"))
@@ -91,9 +95,9 @@ class Galeria(tk.Toplevel):
     def _poner_imagen(self, ruta, png):
         if not self.winfo_exists(): return
         from PIL import Image, ImageTk
-        im = Image.open(png); im.thumbnail((385, 200))
+        im = Image.open(png); im.thumbnail((int(385 * self.s), int(200 * self.s)))
         self.imagenes[ruta] = ImageTk.PhotoImage(im)
-        self.tarjetas[ruta]["img"].configure(image=self.imagenes[ruta], text="", width=385, height=200)
+        self.tarjetas[ruta]["img"].configure(image=self.imagenes[ruta], text="")
 
     # ---- revision
     def revisar_todo(self):
@@ -139,6 +143,8 @@ class Galeria(tk.Toplevel):
         ok = sum(galeria.estado(r) == "ok" for r in res)
         n_t = sum(len(r["tests"]) for r in res); n_tok = sum(x["ok"] for r in res for x in r["tests"])
         rep = sum(bool(r.get("reproducible")) for r in res)
-        self.resumen.configure(text=f"{ok} de {len(res)} ejemplos bien · {rep} se reproducen igual · "
+        sin = sum(r.get("reproducible") is None for r in res)
+        self.resumen.configure(text=f"{ok} de {len(res)} ejemplos bien · {rep} se reproducen igual" +
+                                    (f" ({sin} sin .ms14 guardado)" if sin else "") + " · "
                                     f"{n_tok} de {n_t} pruebas", fg=VERDE if ok == len(res) else ROJO)
         self.boton.configure(state="normal")
