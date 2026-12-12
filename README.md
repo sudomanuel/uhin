@@ -126,7 +126,7 @@ poles: s = -50532 ± j2.8863e+06   f0 = 459.4 kHz  zeta = 0.0175  Q = 28.56
 
 `uhin_studio.py` is a desktop editor with syntax highlighting that compiles and draws on F5, runs
 the tests, plots signals from the built-in engine, derives the circuit equation, simplifies the
-circuit and decompiles `.ms14` files. When Multisim is present it also verifies and opens the
+circuit, decompiles `.ms14` files and shows the examples gallery. When Multisim is present it also verifies and opens the
 result there. It can be packaged as a single Windows executable with PyInstaller.
 
 ## Getting started
@@ -139,7 +139,9 @@ python analisis.py ../examples/02_colpitts.uhin tran 100u 2n --empujon C1 --png 
 python ecuacion.py ../examples/05_tanque_rlc.uhin T ENT           # transfer function
 python simplificar.py ../examples/11_filtro_para_simplificar.uhin
 python decompilar_ms.py design.ms14                               # Multisim -> text
+python galeria.py --png gallery.png                               # recompile and test every example
 python uhin_studio.py                                             # the editor
+python uhin_studio.py --galeria --revisar                         # open the gallery and run the check
 ```
 
 Requirements: Python 3.10+, NumPy, SciPy and Matplotlib; SymPy for the symbolic transfer function.
@@ -162,7 +164,8 @@ NI Multisim 14 is optional and only needed for `--verificar` and for simulating 
 | `11_filtro_para_simplificar` | an RC filter with redundant parts, and its simplified version |
 | `12_colpitts_y_cristal_2n3819` | one JFET circuit that is an LC Colpitts or a crystal oscillator, selected by a switch |
 
-Each example is compiled in `examples/` next to its source.
+Each example is compiled in `examples/` next to its source, and the gallery below checks that each
+one still compiles to the same file and passes its tests.
 
 <p align="center">
   <img src="docs/media/dual_oscillator_schematic.png" width="760" alt="Dual oscillator schematic">
@@ -170,14 +173,36 @@ Each example is compiled in `examples/` next to its source.
 <p align="center"><sub><b>Example 12 as compiled by UHIN.</b> A single 2N3819 stage in Pierce
 topology; switch S1 selects the inductor (LC Colpitts) or the crystal.</sub></p>
 
+## Examples gallery
+
+Every example is also a regression test. `galeria.py` recompiles each one in a temporary folder and
+compares the new `.ms14` with the stored one line by line, ignoring only the `InstanceID` values that
+Multisim requires to be unique and that UHIN draws at random on each compile. It then measures every
+`test` line with the built-in engine. All twelve programs (thirteen files) reproduce exactly and all
+46 tests pass, in about 50 seconds and without Multisim.
+
+<p align="center">
+  <img src="docs/media/gallery_review.gif" width="900" alt="Examples gallery in UHIN Studio">
+</p>
+<p align="center"><sub><b>The examples gallery in UHIN Studio</b> (Ctrl+G). Each card shows the
+schematic, the parts, nets and wires, whether the program reproduces its stored file, and every test
+with the value measured. <i>Revisar todo</i> recompiles and measures all of them; a card turns green or
+red as soon as its check finishes. Double-clicking a card opens the program in the editor.</sub></p>
+
+<p align="center">
+  <img src="docs/media/examples_gallery.png" width="900" alt="One card per example">
+</p>
+<p align="center"><sub><b>The same check as a single sheet</b>, written by
+<code>python galeria.py --png examples_gallery.png</code>.</sub></p>
+
 ## Repository structure
 
 ```text
-src/        compiler, router, engine, analyses, equation, simplifier, decompiler and UHIN Studio
+src/        compiler, router, engine, analyses, equation, simplifier, decompiler, gallery and UHIN Studio
 src/cosecha component templates extracted from Multisim designs
 examples/   twelve programs with their compiled .ms14 files
 docs/       language reference (Spanish) and the figures of this page
-tools/      script that renders the figures and the animation with the built-in engine
+tools/      script that renders the figures and the animations with the built-in engine
 ```
 
 The complete language reference, with every part, statement and test, is in

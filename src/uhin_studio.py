@@ -37,6 +37,8 @@ import multisim_com  # noqa: E402,F401  (va dentro del .exe)
 import simular  # noqa: E402,F401
 import analisis  # noqa: E402,F401
 import motor  # noqa: E402,F401
+import galeria  # noqa: E402,F401
+import studio_galeria  # noqa: E402
 import netlista  # noqa: E402,F401
 import studio_sim  # noqa: E402
 import studio_ec  # noqa: E402
@@ -44,7 +46,7 @@ import ecuacion  # noqa: E402,F401
 import simplificar  # noqa: E402
 
 APP = "UHIN Studio"
-VERSION = "2.0"
+VERSION = "2.1"
 AUTOR = "Manuel Inocencio Pusma Jurado"
 DERECHOS = "\u00a9 2026 %s. Todos los derechos reservados." % AUTOR
 CFG = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "UHIN", "config.json")
@@ -540,6 +542,9 @@ class Studio(tk.Tk):
         x.add_command(label="Ruta de Multisim...", command=self.ruta_multisim)
         ej = tk.Menu(m, tearoff=0)
         m.add_cascade(label="Archivos de prueba", menu=ej)
+        ej.add_command(label="Galeria de ejemplos (ficha, esquema y revision)...", accelerator="Ctrl+G",
+                       command=self.galeria)
+        ej.add_separator()
         for f in sorted(glob.glob(os.path.join(HERE, "..", "examples", "*.uhin"))):
             ej.add_command(label=os.path.splitext(os.path.basename(f))[0].replace("_", " "),
                            command=lambda f=f: self.abrir_ejemplo(f))
@@ -556,7 +561,7 @@ class Studio(tk.Tk):
                        "<F6>": lambda: self.compilar(multisim=True), "<F7>": self.abrir_multisim, "<F8>": self.simular, "<F9>": self.ecuacion,
                        "<Control-m>": self.simplificar,
                        "<F1>": self.ayuda, "<Control-f>": self.buscar, "<Control-k>": self.comentar,
-                       "<Control-y>": lambda: self._txt("edit_redo")}
+                       "<Control-y>": lambda: self._txt("edit_redo"), "<Control-g>": self.galeria}
         for k, f in self.atajos.items():
             self.bind_all(k, lambda e, f=f: (f(), "break")[1])
         self._recientes()
@@ -570,7 +575,7 @@ class Studio(tk.Tk):
                        ("Multisim + tests  F6", lambda: self.compilar(multisim=True)),
                        ("Abrir en Multisim  F7", self.abrir_multisim), ("Simular  F8", self.simular), ("Ecuacion  F9", self.ecuacion),
                        ("Simplificar  Ctrl+M", self.simplificar),
-                       ("Decompilar .ms14", self.decompilar_dialogo)):
+                       ("Decompilar .ms14", self.decompilar_dialogo), (None, None), ("Galeria  Ctrl+G", self.galeria)):
             if txt is None:
                 ttk.Separator(b, orient="vertical").pack(side="left", fill="y", padx=6)
                 continue
@@ -644,6 +649,16 @@ class Studio(tk.Tk):
         texto = open(f, encoding="utf-8").read()
         self._reciente(f)
         return self._pestana(Editor(self.tabs, self, path=f, texto=texto))
+
+    def galeria(self, revisar=False):
+        """Ventana con una tarjeta por ejemplo: esquema, ficha, reproduccion y pruebas."""
+        g = getattr(self, "_galeria", None)
+        if g is None or not g.winfo_exists():
+            g = self._galeria = studio_galeria.Galeria(self)
+        g.lift()
+        if revisar:
+            g.revisar_todo()
+        return g
 
     def abrir_ejemplo(self, f):
         self.nuevo(open(f, encoding="utf-8").read(), sugerido=os.path.basename(f))
@@ -1123,6 +1138,9 @@ def alta_resolucion():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--galeria":          # abre la galeria (y la revisa con --revisar)
+        alta_resolucion(); app = Studio([]); app.after(500, lambda: app.galeria(revisar="--revisar" in sys.argv))
+        app.mainloop(); sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--prueba":
         prueba(sys.argv[2])
         sys.exit(0)

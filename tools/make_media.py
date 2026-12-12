@@ -51,5 +51,44 @@ def tank_response():
     a1.axvline(459.4e3, color=GREY, ls='--', lw=0.8); a1.text(470e3, -5, 'f0 = 459.4 kHz, Q = 28.6', fontsize=9, color=GREY)
     fig.savefig(os.path.join(MED, 'tank_response.png'), dpi=150); plt.close(fig)
 
+def window_image(w):
+    """a tk window rendered by windows (lists, labels and images), even when covered"""
+    import ctypes
+    from ctypes import wintypes
+    from PIL import Image
+    u, g = ctypes.windll.user32, ctypes.windll.gdi32
+    w.update(); h = int(w.wm_frame(), 16)
+    r = wintypes.RECT(); u.GetWindowRect(h, ctypes.byref(r)); W, H = r.right - r.left, r.bottom - r.top
+    hdc = u.GetWindowDC(h); mdc = g.CreateCompatibleDC(hdc); bmp = g.CreateCompatibleBitmap(hdc, W, H); g.SelectObject(mdc, bmp)
+    u.PrintWindow(h, mdc, 2)
+    class BMI(ctypes.Structure):
+        _fields_ = [('a', wintypes.DWORD), ('w', ctypes.c_long), ('h', ctypes.c_long), ('p', wintypes.WORD), ('b', wintypes.WORD),
+                    ('c', wintypes.DWORD), ('s', wintypes.DWORD), ('x', ctypes.c_long), ('y', ctypes.c_long), ('u', wintypes.DWORD), ('i', wintypes.DWORD)]
+    bi = BMI(ctypes.sizeof(BMI), W, -H, 1, 32, 0, 0, 0, 0, 0, 0); buf = ctypes.create_string_buffer(W * H * 4)
+    g.GetDIBits(mdc, bmp, 0, H, buf, ctypes.byref(bi), 0)
+    im = Image.frombuffer('RGBA', (W, H), buf, 'raw', 'BGRA', 0, 1).convert('RGB')
+    g.DeleteObject(bmp); g.DeleteDC(mdc); u.ReleaseDC(h, hdc)
+    cx, cy = w.winfo_rootx() - r.left, w.winfo_rooty() - r.top
+    return im.crop((cx, cy, cx + w.winfo_width(), cy + w.winfo_height()))
+
+def gallery():
+    """contact sheet of every example, and an animation of the review in uhin studio"""
+    import time, galeria, uhin_studio
+    from PIL import Image
+    if galeria.main(['--png', os.path.join(MED, 'examples_gallery.png')]) != 0: raise SystemExit('an example failed')
+    app = uhin_studio.Studio([]); app.state('normal'); app.geometry('1200x800+0+0'); app.update()
+    g = app.galeria(); g.geometry('1320x900+0+0'); g.update(); time.sleep(4)
+    for _ in range(30): app.update(); time.sleep(0.2)             # thumbnails
+    g.revisar_todo(); frames = [window_image(g)]
+    while str(g.boton.cget('state')) == 'disabled':
+        for _ in range(8): app.update(); time.sleep(0.1)
+        frames.append(window_image(g))
+    for _ in range(6): frames.append(window_image(g))
+    small = [im.resize((1000, int(im.height * 1000 / im.width)), Image.LANCZOS).quantize(colors=128) for im in frames[::2]]
+    small[0].save(os.path.join(MED, 'gallery_review.gif'), save_all=True, append_images=small[1:], duration=350, loop=0,
+                  optimize=True)
+    app.destroy(); print('examples_gallery.png, gallery_review.gif', len(small))
+
 if __name__ == '__main__':
-    startup_gif(); tank_response(); print('ok')
+    if '--gallery' in sys.argv: gallery(); sys.exit(0)
+    startup_gif(); tank_response(); gallery(); print('ok')
